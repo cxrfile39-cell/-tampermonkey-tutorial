@@ -105,7 +105,7 @@ panel.onclick = …</div>
 @media(max-width:900px){.toc{position:static}}
 </style>
 <nav class="toc"><div class="in scroll" id="toc">
-  <a href="#about">功能與下載</a><a href="#install">安裝</a><a href="#first">第一個腳本</a><a href="#setup">填入你的資料</a><a href="#push">推送 GitHub</a><a href="#update">發布更新</a><a href="#pages">做安裝網頁</a><a href="#faq">常見問題</a>
+  <a href="#about">功能與下載</a><a href="#install">安裝</a><a href="#first">第一個腳本</a><a href="#setup">填入你的資料</a><a href="#push">推送 GitHub</a><a href="#update">發布更新</a><a href="#pages">做安裝網頁</a><a href="#faq">常見問題</a><a href="#refs">參考資料</a><a href="advanced.html">進階教學 →</a>
   <span class="prog" id="prog">已完成 0 / 6</span>
 </div></nav>
 
@@ -284,9 +284,50 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <details><summary>寫腳本要注意什麼安全問題？</summary><p>別把密碼或 API 金鑰寫進腳本，公開 repo 誰都看得到。也只安裝你看得懂、或信任來源的腳本，因為它能讀取你瀏覽的網頁內容。</p></details>
   </div>
 </div></section>
+
+<style>
+.next{background:#0b0b0b;color:#f2f2f2}
+.next .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.next h2{font-size:clamp(24px,3vw,32px);max-width:20em}
+.next p{margin:8px 0 0;color:#b9c4be}
+.next a.go{flex:none;display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:12px;background:var(--mint);color:#0b0b0b;font-weight:700;text-decoration:none}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:20px}
+.refs h3{font-size:18px;margin-bottom:6px}
+.refs ul{margin:0;padding-left:1.2em}
+.refs li{margin:6px 0}
+.refs span{display:block;color:var(--mute);font-size:14px}
+</style>
+<section class="band next" id="next"><div class="wrap">
+  <div><h2>學會基本流程後，下一步是改造別人的網站</h2><p>進階教學附一個練習用網站：找元素、等待載入、插入按鈕、快捷鍵、跨網域抓資料，都能直接動手試。</p></div>
+  <a class="go" href="advanced.html">前往進階教學 →</a>
+</div></section>
+
+<section class="band" id="refs"><div class="wrap">
+  <h2 style="font-size:clamp(26px,3.2vw,36px)">參考資料與延伸資源</h2>
+  <div class="refs">
+    <div><h3>Tampermonkey 官方</h3><ul>
+      <li><a href="https://www.tampermonkey.net/">Tampermonkey 官網與下載</a><span>本頁的功能介紹與下載連結來源</span></li>
+      <li><a href="https://www.tampermonkey.net/documentation.php">官方文件</a><span>所有標頭與 GM_ 函式的完整說明</span></li>
+      <li><a href="https://www.tampermonkey.net/faq.php?q=Q209">FAQ：Allow User Scripts 權限</a></li>
+      <li><a href="https://developer.chrome.com/blog/chrome-userscript">Chrome 開發者部落格：使用者腳本權限的變更</a><span>Chrome 138 起改用個別開關的說明</span></li>
+    </ul></div>
+    <div><h3>GitHub 與 Git</h3><ul>
+      <li><a href="https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github">建立 GitHub 帳號</a></li>
+      <li><a href="https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository">在網頁上傳檔案到 repo</a></li>
+      <li><a href="https://docs.github.com/en/pages/quickstart">GitHub Pages 快速入門</a></li>
+      <li><a href="https://git-scm.com/">Git 下載</a><span>以及官方中文書 Pro Git</span></li>
+    </ul></div>
+    <div><h3>延伸學習</h3><ul>
+      <li><a href="advanced.html">本站進階教學：改造別人的網站</a></li>
+      <li><a href="https://greasyfork.org/">Greasy Fork 腳本平台</a><span>找別人寫的腳本，或發布自己的</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Learn/JavaScript">MDN JavaScript 入門</a></li>
+      <li><a href="https://github.com/cxrfile39-cell/-tampermonkey-tutorial">本教學的 GitHub repo</a></li>
+    </ul></div>
+  </div>
+</div></section>
 </main>
 
-<footer><div class="wrap"><span>Tampermonkey 新手教學：寫腳本 → 推上 GitHub → 分享安裝連結</span><span>延伸資源：tampermonkey.net 說明文件、greasyfork.org 腳本平台</span></div></footer>
+<footer><div class="wrap"><span>Tampermonkey 新手教學：寫腳本 → 推上 GitHub → 分享安裝連結</span><a href="advanced.html">進階教學 →</a></div></footer>
 
 <script>
 {
