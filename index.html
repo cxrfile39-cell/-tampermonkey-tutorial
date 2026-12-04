@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tampermonkey 新手教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday learning, friendly but precise
+   IDEA a pipeline: your editor → GitHub repo → a friend's browser running the script
+   PICTURE three drawn stations (code window, repo card, browser with injected panel) with a token travelling
+   COLOUR white / black, one field of mint #b8f5d0; night black with mint ink
+   TYPE Space Grotesk 700 + Noto Sans TC / Inter
+   LAYOUT title across the top, pipeline full width beneath; phone stacks stations vertically */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:#b8f5d0;--mint-ink:light-dark(#0b0b0b,#b8f5d0);--soft:light-dark(#f3f5f4,#161a18);--line:light-dark(#d9dedb,#2a302d);--mute:light-dark(#4a524e,#a9b3ae);--code:#0e1210}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans TC",sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--mint);color:#0b0b0b}
+.hero h1{font-size:clamp(34px,5.4vw,54px);text-wrap:balance;max-width:16em}
+.hero p.lead{font-size:clamp(16px,1.8vw,19px);max-width:40em;margin:14px 0 0}
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1fr);align-items:stretch;margin-top:clamp(24px,3vw,40px)}
+.st{background:#fff;border:2px solid #0b0b0b;border-radius:14px;box-shadow:6px 6px 0 #0b0b0b;display:flex;flex-direction:column;overflow:hidden}
+.st .bar{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:2px solid #0b0b0b;font:600 13px Inter,"Noto Sans TC",sans-serif;background:#f6f7f6}
+.st .bar i{width:10px;height:10px;border-radius:50%;border:1.5px solid #0b0b0b;display:inline-block}
+.st .bar span{margin-left:6px}
+.st .body{padding:12px 14px;flex:1;font-size:13.5px;line-height:1.55}
+.st .cap{padding:10px 14px;border-top:2px solid #0b0b0b;font-weight:700;font-size:15px;background:#0b0b0b;color:var(--mint)}
+.ed{background:var(--code);color:#d8e4de;font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre;overflow:hidden}
+.ed b{color:var(--mint);font-weight:500}.ed em{color:#8fa79b;font-style:normal}
+.repo .file{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e3e7e5;padding:6px 0}
+.repo .file:last-child{border:0}
+.repo .tag{background:var(--mint);border:1.5px solid #0b0b0b;border-radius:99px;padding:0 8px;font-size:12px;white-space:nowrap}
+.br{position:relative;background:repeating-linear-gradient(#fff 0 22px,#eef1ef 22px 24px);min-height:150px}
+.br .url{position:absolute;top:10px;left:14px;right:14px;border:1.5px solid #0b0b0b;border-radius:99px;padding:2px 10px;font-size:12px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .note{position:absolute;right:12px;bottom:12px;width:min(150px,60%);background:#fff;border:2px solid #0b0b0b;border-radius:10px;box-shadow:4px 4px 0 #0b0b0b;padding:6px 8px;font-size:12px}
+.br .note div{height:6px;background:#dfe5e2;border-radius:3px;margin-top:5px}.br .note div+div{width:70%}
+.arrow{position:relative;display:flex;align-items:center;justify-content:center}
+.arrow::before{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:3px dashed #0b0b0b}
+.arrow::after{content:"";position:absolute;right:2px;top:calc(50% - 7px);border:7px solid transparent;border-left:10px solid #0b0b0b;border-right:0}
+.arrow .tok{width:16px;height:16px;border-radius:50%;background:#0b0b0b;position:absolute;left:4px;top:calc(50% - 8px);animation:go 2.4s ease-in-out infinite}
+.arrow:nth-of-type(4) .tok{animation-delay:1.2s}
+.arrow small{position:absolute;top:calc(50% + 12px);font-size:12px;font-weight:600;white-space:nowrap}
+@keyframes go{0%{left:4px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 20px);opacity:0}}
+@media(max-width:760px){.pipe{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 48px auto 48px auto}
+.arrow::before{left:50%;right:auto;top:4px;bottom:4px;border-top:0;border-left:3px dashed #0b0b0b}
+.arrow::after{top:auto;bottom:0;right:calc(50% - 6px);border:7px solid transparent;border-top:10px solid #0b0b0b;border-bottom:0}
+.arrow .tok{display:none}.arrow small{top:auto;left:calc(50% + 14px)}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <h1>用 Tampermonkey 幫任何網站加上自己的功能，再透過 GitHub 分享給朋友</h1>
+    <p class="lead">寫一個 <code>.user.js</code> 檔，推上 GitHub，朋友點一下連結就能安裝，之後你每次更新他們都會自動收到。這頁會帶你從零走完一次，大約 30 分鐘。</p>
+    <div class="pipe" aria-label="流程圖：在編輯器寫腳本，推到 GitHub，朋友從 raw 連結安裝">
+      <div class="st">
+        <div class="bar"><i></i><i></i><i></i><span>note.user.js</span></div>
+        <div class="body ed"><em>// ==UserScript==</em>
+<em>// @name</em>    <b>浮動記事本</b>
+<em>// @version</em> <b>1.0.1</b>
+<em>// @match</em>   <b>*://*/*</b>
+<em>// ==/UserScript==</em>
+panel.onclick = …</div>
+        <div class="cap">你在電腦上寫腳本</div>
+      </div>
+      <div class="arrow"><span class="tok"></span><small>git push</small></div>
+      <div class="st repo">
+        <div class="bar"><i></i><i></i><i></i><span>github.com/你/my-userscripts</span></div>
+        <div class="body">
+          <div class="file"><span>note.user.js</span><span class="tag">v1.0.1</span></div>
+          <div class="file"><span>README.md</span><span>安裝說明</span></div>
+          <div class="file"><span>index.html</span><span>Pages 網站</span></div>
+        </div>
+        <div class="cap">GitHub 保存並提供下載</div>
+      </div>
+      <div class="arrow"><span class="tok"></span><small>點 raw 連結</small></div>
+      <div class="st">
+        <div class="bar"><i></i><i></i><i></i><span>朋友的瀏覽器</span></div>
+        <div class="body br"><div class="url">https://任何網站.com</div><div class="note">📝 記事<div></div><div></div></div></div>
+        <div class="cap">朋友的網頁多了你的功能</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc .in{display:flex;gap:6px;align-items:center;max-width:1140px;margin:0 auto;padding:8px max(5vw,16px);white-space:nowrap}
+.toc a{flex:none;text-decoration:none;padding:8px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.toc a:hover,.toc a:focus-visible{background:var(--soft)}
+.toc a.done::after{content:" ✓";color:var(--mint-ink)}
+.prog{flex:none;margin-left:auto;font-size:13px;color:var(--mute);padding-left:12px}
+@media(max-width:900px){.toc{position:static}}
+</style>
+<nav class="toc"><div class="in scroll" id="toc">
+  <a href="#about">功能與下載</a><a href="#install">安裝</a><a href="#first">第一個腳本</a><a href="#setup">填入你的資料</a><a href="#push">推送 GitHub</a><a href="#update">發布更新</a><a href="#pages">做安裝網頁</a><a href="#faq">常見問題</a>
+  <span class="prog" id="prog">已完成 0 / 6</span>
+</div></nav>
+
+<style>
+main .band{border-bottom:1px solid var(--line)}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+.sec h2{font-size:clamp(26px,3.2vw,36px);text-wrap:balance}
+.sec .lede{color:var(--mute);margin:10px 0 0}
+.sec ol,.sec ul{padding-left:1.3em;margin:14px 0}.sec li{margin:6px 0}
+.done-btn{margin-top:16px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,"Noto Sans TC",sans-serif;cursor:pointer}
+.done-btn[aria-pressed=true]{background:var(--mint);color:#0b0b0b;border-color:#0b0b0b}
+.done-btn:focus-visible,.copy:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.callout{background:var(--soft);border-left:4px solid var(--ink);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.callout strong{display:block}
+.codebox{background:var(--code);color:#d8e4de;border-radius:12px;overflow:hidden;border:1px solid #000}
+.codebox .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#000;color:#9fb2a8;font-size:13px}
+.copy{min-height:36px;padding:0 14px;border-radius:8px;border:0;background:var(--mint);color:#0b0b0b;font:600 13px Inter,"Noto Sans TC",sans-serif;cursor:pointer}
+.codebox pre{margin:0;padding:14px 16px;font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre}
+.codebox + .codebox{margin-top:14px}
+@media(max-width:820px){.sec{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:20px}
+.feat div{border:2px solid var(--ink);border-radius:12px;padding:14px 16px}
+.feat h3{font-size:18px;margin-bottom:4px}
+.feat p{margin:0;color:var(--mute);font-size:15px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:22px}
+.dl a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.dl a span{font-weight:400;font-size:13px;opacity:.8}
+.dl a:hover,.dl a:focus-visible{background:var(--mint);color:#0b0b0b;outline:2px solid var(--ink)}
+</style>
+<main>
+
+<section class="band" id="about"><div class="wrap">
+  <h2 style="font-size:clamp(26px,3.2vw,36px);max-width:22em;text-wrap:balance">Tampermonkey 是最多人用的使用者腳本管理器，安裝、編輯、更新腳本都在這裡完成</h2>
+  <div class="feat">
+    <div><h3>一鍵開關腳本</h3><p>點工具列圖示就能啟用或停用每個腳本，圖示上的數字顯示目前頁面有幾個腳本在跑。</p></div>
+    <div><h3>內建程式編輯器</h3><p>附 CodeMirror 編輯器與 ESLint 語法檢查，寫錯會直接提示。</p></div>
+    <div><h3>自動更新</h3><p>依 @version 與 @updateURL 定期檢查新版並自動安裝，檢查頻率可以自己設定。</p></div>
+    <div><h3>腳本總覽與管理</h3><p>儀表板列出所有腳本、最後更新時間與首頁連結，可排序、匯出備份。</p></div>
+    <div><h3>跨瀏覽器同步</h3><p>可以把腳本同步到多個瀏覽器，換電腦也不必重裝。</p></div>
+    <div><h3>安全黑名單</h3><p>可設定哪些網站禁止任何腳本執行，例如網路銀行。</p></div>
+    <div><h3>相容舊腳本</h3><p>支援大部分為 Greasemonkey 寫的舊腳本，Greasy Fork 上的腳本多半能直接裝。</p></div>
+    <div><h3>方便開發</h3><p>可以用 @require 載入本機檔案，用你習慣的 VS Code 等編輯器寫程式。</p></div>
+  </div>
+  <h3 style="font-size:20px;margin-top:32px" id="download">官方下載連結</h3>
+  <div class="dl">
+    <a href="https://www.tampermonkey.net/index.php?browser=chrome">Chrome<span>Chrome 線上應用程式商店</span></a>
+    <a href="https://www.tampermonkey.net/index.php?browser=edge">Microsoft Edge<span>Edge 附加元件</span></a>
+    <a href="https://www.tampermonkey.net/index.php?browser=firefox">Firefox<span>Firefox 附加元件</span></a>
+    <a href="https://www.tampermonkey.net/index.php?browser=opera">Opera<span>Opera 附加元件</span></a>
+    <a href="https://apps.apple.com/app/tampermonkey/id6738342400">Safari（Mac／iPhone）<span>App Store，macOS 11+／iOS 15+</span></a>
+  </div>
+  <p style="color:var(--mute);font-size:14px;margin:12px 0 0">連結都指向 tampermonkey.net 官方頁面或 App Store，請不要從其他來源下載。</p>
+</div></section>
+
+<section class="band" id="install"><div class="wrap sec">
+  <div>
+    <h2>先裝好 Tampermonkey，並打開腳本執行權限</h2>
+    <p class="lede">Tampermonkey 是一個瀏覽器擴充功能，會在你指定的網站上自動執行你寫的 JavaScript。</p>
+    <button class="done-btn" data-step="install" aria-pressed="false">我完成這一步了</button>
+  </div>
+  <div>
+    <ol>
+      <li>從上方的<a href="#download">官方下載連結</a>選你的瀏覽器，按安裝。</li>
+      <li>把它釘選到工具列，之後比較好找。</li>
+      <li><strong>Chrome／Edge 使用者</strong>：在 Tampermonkey 圖示上按右鍵 →「管理擴充功能」→ 打開 <strong>Allow User Scripts（允許使用者指令碼）</strong>。</li>
+    </ol>
+    <div class="callout"><strong>腳本完全沒反應？</strong>多半是漏了第 3 點。Chrome 138 以後每個擴充功能要分別開這個開關；較舊版本則是打開擴充功能頁右上角的「開發人員模式」。</div>
+  </div>
+</div></section>
+
+<section class="band" id="first"><div class="wrap sec">
+  <div>
+    <h2>第一個腳本：在任何網頁加一個會記住內容的記事面板</h2>
+    <p class="lede">點 Tampermonkey 圖示 →「建立新腳本」，把右邊的程式碼整段貼上，按 Ctrl/⌘ + S 儲存，再隨便打開一個網站，右下角就會出現面板。</p>
+    <ul>
+      <li><code>@match</code>：決定在哪些網站執行。<code>*://*/*</code> 是所有網站，<code>https://www.youtube.com/*</code> 則只限 YouTube。</li>
+      <li><code>@grant</code>：要用哪些 Tampermonkey 專屬功能。<code>GM_setValue</code>／<code>GM_getValue</code> 存讀資料，重開瀏覽器也還在。</li>
+      <li>其餘就是一般的 DOM 操作：建立元素、綁定事件、修改頁面。</li>
+    </ul>
+    <button class="done-btn" data-step="first" aria-pressed="false">我完成這一步了</button>
+  </div>
+  <div>
+    <div class="codebox"><div class="hd"><span id="fname">note.user.js</span><button class="copy" data-copy="script">複製</button></div><pre id="script"></pre></div>
+  </div>
+</div></section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px}
+.form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.form input{font:16px Inter,"Noto Sans TC",sans-serif;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.form .hint{grid-column:1/-1;font-size:13px;color:var(--mute);margin:0}
+.link{margin-top:14px;padding:12px 14px;border:2px dashed var(--ink);border-radius:10px;font-size:14px}
+.link code{font-size:13px}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="setup"><div class="wrap sec">
+  <div>
+    <h2>填入你的 GitHub 資料，下面的程式碼和指令會自動換好</h2>
+    <p class="lede">還沒有帳號就先到 github.com 免費註冊，再按右上角「＋」→ New repository 建一個空的公開 repo（不要勾選新增 README）。</p>
+    <button class="done-btn" data-step="setup" aria-pressed="false">我完成這一步了</button>
+  </div>
+  <div>
+    <form class="form" id="cfg" autocomplete="off">
+      <label for="f-user">GitHub 帳號<input id="f-user" value="your-name" spellcheck="false"></label>
+      <label for="f-repo">Repo 名稱<input id="f-repo" value="my-userscripts" spellcheck="false"></label>
+      <label for="f-file">檔名（不含 .user.js）<input id="f-file" value="note" spellcheck="false"></label>
+      <label for="f-name">腳本顯示名稱<input id="f-name" value="我的浮動記事本"></label>
+      <p class="hint">預設值是範例，換成你自己的就好。內容只會存在你這個瀏覽器裡。</p>
+    </form>
+    <div class="link">朋友的安裝連結：<br><code id="raw"></code></div>
+  </div>
+</div></section>
+
+<section class="band" id="push"><div class="wrap sec">
+  <div>
+    <h2>用 git 把腳本推上 GitHub</h2>
+    <p class="lede">先在電腦安裝 Git（git-scm.com）。把上面的腳本存成檔案，放進一個新資料夾，然後在那個資料夾開啟終端機，依序執行右邊的指令。</p>
+    <div class="callout"><strong>檔名一定要以 .user.js 結尾</strong>這樣 Tampermonkey 才認得出它是腳本，打開連結時會直接跳出安裝畫面。</div>
+    <div class="callout"><strong>不想用指令？</strong>也可以在 GitHub 網頁上按「Add file → Upload files」直接把檔案拖進去。</div>
+    <button class="done-btn" data-step="push" aria-pressed="false">我完成這一步了</button>
+  </div>
+  <div>
+    <div class="codebox"><div class="hd"><span>終端機：第一次上傳</span><button class="copy" data-copy="git1">複製</button></div><pre id="git1"></pre></div>
+    <p>完成後，把安裝連結傳給朋友（或貼進 README）。他們只要裝好 Tampermonkey，打開連結就會看到安裝按鈕。</p>
+  </div>
+</div></section>
+
+<section class="band" id="update"><div class="wrap sec">
+  <div>
+    <h2>每次修改都把版本號調高，朋友就會自動更新</h2>
+    <p class="lede">Tampermonkey 會定期到 <code>@updateURL</code> 檢查，發現版本號比較大就自動更新。版本號沒變，修改就不會送到朋友那裡。</p>
+    <ul>
+      <li>小修正：1.0.0 → 1.0.1</li>
+      <li>新功能：1.0.1 → 1.1.0</li>
+      <li>想立即測試：Tampermonkey 選單 → 公用程式 → 檢查使用者腳本更新</li>
+    </ul>
+    <button class="done-btn" data-step="update" aria-pressed="false">我完成這一步了</button>
+  </div>
+  <div>
+    <div class="codebox"><div class="hd"><span>終端機：發布新版本</span><button class="copy" data-copy="git2">複製</button></div><pre id="git2"></pre></div>
+  </div>
+</div></section>
+
+<section class="band" id="pages"><div class="wrap sec">
+  <div>
+    <h2>加一個 GitHub Pages 網頁，當作好看的安裝頁</h2>
+    <p class="lede">在同一個 repo 新增 <code>index.html</code>，到 Settings → Pages，Source 選「Deploy from a branch」、分支選 main、資料夾選 / (root)，按 Save。等一兩分鐘就有一個公開網址。</p>
+    <p>網址會是：<code id="site"></code></p>
+    <div class="callout"><strong>想做獨立的互動網站？</strong>GitHub Pages 本身就能放純 HTML／CSS／JS 的網站或小工具，不需要 Tampermonkey。Tampermonkey 適合「改造別人的網站」。</div>
+    <button class="done-btn" data-step="pages" aria-pressed="false">我完成這一步了</button>
+  </div>
+  <div>
+    <div class="codebox"><div class="hd"><span>index.html</span><button class="copy" data-copy="html">複製</button></div><pre id="html"></pre></div>
+  </div>
+</div></section>
+
+<style>
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.faq details{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+.faq summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.faq p{margin:0 0 14px}
+@media(max-width:820px){.faq{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px max(5vw,16px);background:var(--mint);color:#0b0b0b;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<section class="band" id="faq"><div class="wrap">
+  <h2 style="font-size:clamp(26px,3.2vw,36px);margin-bottom:18px">遇到問題時先看這裡</h2>
+  <div class="faq">
+    <details><summary>腳本裝好了，但網頁沒有任何變化</summary><p>確認 Allow User Scripts（或開發人員模式）已打開；點 Tampermonkey 圖示，看腳本旁邊的開關是否為綠色，以及目前網址有沒有符合 <code>@match</code>。</p></details>
+    <details><summary>怎麼看錯誤訊息？</summary><p>在網頁上按 F12 打開開發者工具，切到 Console。在程式碼裡加 <code>console.log('跑到這裡')</code> 可以確認執行到哪一行。</p></details>
+    <details><summary>打開 raw 連結只看到純文字，沒跳出安裝</summary><p>檢查檔名是否以 <code>.user.js</code> 結尾，以及這台電腦有沒有裝 Tampermonkey。用 Firefox 時也可以直接從 Tampermonkey 的「公用程式 → 從 URL 安裝」貼上連結。</p></details>
+    <details><summary>更新後朋友沒收到</summary><p>多半是忘了調高 <code>@version</code>。另外 GitHub raw 檔案有幾分鐘快取，推送後稍等一下再檢查。</p></details>
+    <details><summary>網頁內容是後來才載入的，抓不到元素</summary><p>很多網站（如 YouTube、Facebook）會動態載入內容。可以用 <code>setInterval</code> 每隔一段時間檢查，或用 <code>MutationObserver</code> 監看頁面變化後再操作。</p></details>
+    <details><summary>寫腳本要注意什麼安全問題？</summary><p>別把密碼或 API 金鑰寫進腳本，公開 repo 誰都看得到。也只安裝你看得懂、或信任來源的腳本，因為它能讀取你瀏覽的網頁內容。</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Tampermonkey 新手教學：寫腳本 → 推上 GitHub → 分享安裝連結</span><span>延伸資源：tampermonkey.net 說明文件、greasyfork.org 腳本平台</span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('tmtut-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tmtut-'+k,JSON.stringify(v))}catch(e){}}};
+const clean=s=>(s||'').trim().replace(/[^\w.-]/g,'')||'x';
+const fields=['user','repo','file','name'];
+const defaults={user:'your-name',repo:'my-userscripts',file:'note',name:'我的浮動記事本'};
+const cfg=Object.assign({},defaults,store.get('cfg',{}));
+for(const f of fields){$('f-'+f).value=cfg[f]}
+
+function render(){
+  const u=clean(cfg.user),r=clean(cfg.repo),f=clean(cfg.file),n=(cfg.name||'').trim()||'我的腳本';
+  const raw=`https://raw.githubusercontent.com/${u}/${r}/main/${f}.user.js`;
+  $('fname').textContent=f+'.user.js';
+  $('raw').textContent=raw;
+  $('site').textContent=`https://${u}.github.io/${r}/`;
+  $('script').textContent=`// ==UserScript==
+// @name         ${n}
+// @namespace    https://github.com/${u}
+// @version      1.0.0
+// @description  在任何網頁加上可儲存的記事面板
+// @author       ${u}
+// @match        *://*/*
+// @grant        GM_addStyle
+// @grant        GM_setValue
+// @grant        GM_getValue
+// @updateURL    ${raw}
+// @downloadURL  ${raw}
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  // 1. 加上樣式
+  GM_addStyle(\`
+    #tm-panel { position: fixed; right: 20px; bottom: 20px; z-index: 99999;
+      background: #fff; color: #111; border: 2px solid #111; border-radius: 10px;
+      padding: 10px; box-shadow: 4px 4px 0 #111; font: 14px sans-serif; }
+    #tm-panel textarea { display: block; width: 220px; height: 110px; margin-top: 8px; }
+    #tm-panel.hide textarea { display: none; }
+  \`);
+
+  // 2. 建立面板
+  const panel = document.createElement('div');
+  panel.id = 'tm-panel';
+  panel.innerHTML = '<button id="tm-toggle">📝 記事</button>'
+                  + '<textarea placeholder="寫點東西…"></textarea>';
+  document.body.appendChild(panel);
+
+  // 3. 讀取與儲存內容
+  const box = panel.querySelector('textarea');
+  box.value = GM_getValue('note', '');
+  box.addEventListener('input', () => GM_setValue('note', box.value));
+
+  // 4. 按鈕切換顯示
+  panel.querySelector('#tm-toggle').addEventListener('click', () => {
+    panel.classList.toggle('hide');
+  });
+})();`;
+  $('git1').textContent=`git init
+git add ${f}.user.js
+git commit -m "第一版腳本"
+git branch -M main
+git remote add origin https://github.com/${u}/${r}.git
+git push -u origin main`;
+  $('git2').textContent=`# 1. 修改程式碼，並把 @version 調高，例如 1.0.0 → 1.0.1
+# 2. 推送更新
+git add ${f}.user.js
+git commit -m "v1.0.1：修正面板位置"
+git push`;
+  $('html').textContent=`<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${n}</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; }
+    .btn { display: inline-block; padding: 12px 20px; background: #111; color: #fff;
+           border-radius: 8px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>${n}</h1>
+  <p>在任何網頁右下角加上一個會記住內容的記事面板。</p>
+  <ol>
+    <li>先安裝 Tampermonkey 擴充功能</li>
+    <li>Chrome／Edge 請在擴充功能設定中打開 Allow User Scripts</li>
+    <li>按下面的按鈕安裝腳本</li>
+  </ol>
+  <a class="btn" href="${f}.user.js">安裝腳本</a>
+</body>
+</html>`;
+}
+
+$('cfg').addEventListener('input',e=>{
+  const k=e.target.id.replace('f-','');
+  if(fields.includes(k)){cfg[k]=e.target.value;store.set('cfg',cfg);render()}
+});
+$('cfg').addEventListener('submit',e=>e.preventDefault());
+
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const t=$(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='已複製'}
+  catch(e){const r=document.createRange();r.selectNodeContents($(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，請按複製'}
+  setTimeout(()=>b.textContent='複製',1800);
+}));
+
+const done=new Set(store.get('done',[]));
+const btns=[...document.querySelectorAll('.done-btn')];
+function paintDone(){
+  for(const b of btns){const on=done.has(b.dataset.step);b.setAttribute('aria-pressed',on);b.textContent=on?'已完成 ✓':'我完成這一步了'}
+  document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('done',done.has(a.getAttribute('href').slice(1))));
+  $('prog').textContent=`已完成 ${done.size} / ${btns.length}`;
+}
+btns.forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.step;done.has(k)?done.delete(k):done.add(k);store.set('done',[...done]);paintDone();
+}));
+
+render();paintDone();
+}
+</script>
+</body>
+</html>
