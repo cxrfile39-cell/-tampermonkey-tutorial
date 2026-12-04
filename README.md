@@ -21,8 +21,8 @@
 
 ## 參考資料
 
-- [Tampermonkey 官方文件](https://www.tampermonkey.net/documentation.php)
-- [Chrome：使用者腳本權限的變更](https://developer.chrome.com/blog/chrome-userscript)
-- [MDN：MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver)
-- [GitHub Pages 快速入門](https://docs.github.com/en/pages/quickstart)
-- [Greasy Fork](https://greasyfork.org/)
+- [Tampermonkey 官方文件](https://www.tampermonkey.net/documentation.php)：所有標頭與 GM_ 函式的完整說明
+- [Chrome：使用者腳本權限的變更](https://developer.chrome.com/blog/chrome-userscript)：Chrome 138 起改成每個擴充功能各自的 Allow User Scripts 開關
+- [MDN：MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver)：監看頁面變化，處理晚載入的內容
+- [GitHub Pages 快速入門](https://docs.github.com/en/pages/quickstart)：把 repo 發布成公開網站
+- [Greasy Fork](https://greasyfork.org/)：最大的使用者腳本平台，可參考也可發布
