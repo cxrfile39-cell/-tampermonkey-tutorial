@@ -11,6 +11,14 @@
 | [新手教學](https://cxrfile39-cell.github.io/-tampermonkey-tutorial/) | 功能介紹與下載、安裝與權限、第一個腳本、推送 GitHub、發布更新、GitHub Pages、常見問題 |
 | [進階教學](https://cxrfile39-cell.github.io/-tampermonkey-tutorial/advanced.html) | 改造別人的網站：找元素、標頭設定、等待載入與單頁應用、六種常見改造、避免衝突、除錯、repo 管理，附練習場 |
 
+## 加到主畫面
+
+這個網站可以安裝成手機或電腦上的 App，有自己的圖示，打開時是全螢幕，沒網路也能看。點頁面右下角的「加到主畫面」按鈕：
+
+- **Android／電腦版 Chrome、Edge：**會直接跳出安裝視窗
+- **iPhone／iPad：**照畫面上的步驟，按 Safari 的分享鈕 →「加入主畫面」
+- **Mac Safari：**檔案 →「加入 Dock」
+
 ## 腳本
 
 | 腳本 | 說明 | 安裝 |
